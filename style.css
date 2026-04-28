@@ -518,3 +518,43 @@ a { color: inherit; text-decoration: none; }
   top: 1.5rem;
   bottom: 1.5rem;
 }
+
+/* ============================================================
+   STAR RATING SYSTEM
+============================================================ */
+.star-rating {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+  align-items: center;
+}
+
+.star {
+  color: #333; /* Default unlit star color */
+  transition: transform 0.1s ease;
+  line-height: 0;
+}
+
+.star.active {
+  color: #FFD700; /* Gold for lit stars */
+}
+
+.star svg {
+  display: block;
+}
+
+.star-rating.interactive .star {
+  cursor: pointer;
+}
+
+.star-rating.interactive .star:hover {
+  transform: scale(1.2);
+}
+
+.chat-bubble-received .star-rating {
+  justify-content: flex-start;
+}
+
+.chat-bubble-sent .star-rating {
+  justify-content: flex-end;
+}

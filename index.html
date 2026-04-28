@@ -49,25 +49,50 @@
       
       <!-- ASK TAB -->
       <section class="tab-content active" id="ask-tab">
-        <div class="chat-container">
-          <div class="chat-history" id="ask-history">
-            <div class="chat-timestamp">Today</div>
-            <div class="chat-info text-muted">This is a secure, anonymous connection. Ask anything.</div>
+        <!-- OUTBOX VIEW: List of my questions -->
+        <div id="outbox-view" style="display: flex; flex-direction: column; height: 100%;">
+          <div class="chat-header">
+            <h3>My Questions</h3>
           </div>
           
-          <form id="ask-form" class="chat-compose">
-            <input 
-              type="text"
-              id="question-input" 
-              placeholder="iMessage..." 
-              required
-              autocomplete="off"
-            />
-            <button type="submit" class="btn-send" title="Send">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+          <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
+            <form id="ask-form" class="chat-compose" style="position: static; margin-top: 0; padding: 0;">
+              <input 
+                type="text" 
+                id="question-input" 
+                placeholder="Ask something anonymously..." 
+                required 
+                autocomplete="off"
+              />
+              <button type="submit" class="btn-send" title="Ask Question">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </form>
+            <div id="ask-status" class="status-msg"></div>
+          </div>
+
+          <div class="chat-history" style="flex: 1; overflow-y: auto; padding: 1.5rem;">
+            <div id="outbox-list" class="inbox-list">
+              <!-- My questions will appear here as list items -->
+              <p class="text-muted" style="text-align:center; padding: 2rem 0;">You haven't asked any questions yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ASK CONVERSATION VIEW: Specific chat for one question -->
+        <div id="ask-conversation-view" style="display: none; flex-direction: column; height: 100%;">
+          <div class="chat-header" style="justify-content: flex-start; gap: 1rem;">
+            <button id="back-to-outbox" class="btn-icon" title="Back to My Questions">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
             </button>
-          </form>
-          <div id="ask-status" class="status-msg"></div>
+            <h3>Conversation</h3>
+          </div>
+          <div class="chat-history" id="ask-conversation-history">
+            <!-- Specific conversation history -->
+          </div>
+          <div class="chat-compose" style="justify-content: center; padding: 1.5rem; border-top: 1px solid var(--border);">
+            <p class="text-muted" style="font-size: 0.85rem;">Waiting for more anonymous replies...</p>
+          </div>
         </div>
       </section>
 
