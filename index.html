@@ -51,8 +51,11 @@
       <section class="tab-content active" id="ask-tab">
         <!-- OUTBOX VIEW: List of my questions -->
         <div id="outbox-view" style="display: flex; flex-direction: column; height: 100%;">
-          <div class="chat-header">
-            <h3>My Questions</h3>
+          <div class="chat-header" style="flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.2rem 1.5rem;">
+            <h3 style="margin: 0;">My Questions</h3>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
+              Ask for advice about your dating life and get responses from real people. Be specific, be messy!
+            </p>
           </div>
           
           <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
@@ -100,6 +103,12 @@
       <section class="tab-content" id="answer-tab">
         <div class="chat-container">
           
+          <!-- SUB-NAVIGATION FOR ANSWER TAB -->
+          <div style="display: flex; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); background: var(--surface-2);">
+            <button id="show-inbox" class="btn-secondary active" style="flex: 1; padding: 0.5rem; font-size: 0.85rem;">Inbox</button>
+            <button id="show-history" class="btn-secondary" style="flex: 1; padding: 0.5rem; font-size: 0.85rem;">History</button>
+          </div>
+
           <!-- INBOX VIEW -->
           <div id="inbox-view" style="display: flex; flex-direction: column; height: 100%;">
             <div class="chat-history" id="inbox-list">
@@ -107,11 +116,21 @@
             </div>
           </div>
 
+          <!-- HISTORY VIEW -->
+          <div id="answered-history-view" style="display: none; flex-direction: column; height: 100%;">
+            <div class="chat-history" id="answered-history-list">
+              <!-- Answered questions will go here -->
+              <p class="text-muted" style="text-align:center; padding: 2rem 0;">You haven't answered any questions yet.</p>
+            </div>
+          </div>
+
           <!-- REPLY VIEW -->
           <div id="reply-view" style="display: none; flex-direction: column; height: 100%;">
-            <div style="padding: 1rem; border-bottom: 1px solid var(--border); background: var(--surface-2); display: flex; align-items: center;">
-              <button id="back-to-inbox" style="background:none; border:none; color:var(--accent-1); font-weight:600; cursor:pointer; font-family:var(--font); font-size:1rem; padding: 0.2rem 0.5rem;">‹ Back</button>
-              <div style="flex:1; text-align:center; font-weight:600; margin-right: 3.5rem;">Replying</div>
+            <div class="chat-header" style="justify-content: flex-start; gap: 1rem;">
+              <button id="back-to-inbox" class="btn-icon" title="Back">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <h3>Reply</h3>
             </div>
             
             <div class="chat-history" id="reply-history">
@@ -137,6 +156,6 @@
     </footer>
 
     <!-- ========== FIREBASE SDK (v10 modular) ========== -->
-    <script type="module" src="app.js?v=1.7"></script>
+    <script type="module" src="app.js?v=1.11"></script>
   </body>
 </html>

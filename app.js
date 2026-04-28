@@ -2,7 +2,7 @@
 //  FIREBASE CONFIG
 // ============================================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion }
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp, doc, updateDoc, arrayUnion, getDoc, deleteDoc, setDoc }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
@@ -139,30 +139,72 @@ askForm.addEventListener("submit", async (e) => {
 });
 
 // ============================================================
-//  RATING LOGIC
+//  USER REPUTATION & RATING LOGIC
 // ============================================================
+let userRatingsMap = {}; // Global map of UID -> { avg, count }
+
 window.rateAnswer = async (qId, ansIndex, rating) => {
   if (!currentUser) return;
   try {
     const qRef = doc(db, "questions", qId);
-    // To update an array element, we need to fetch the whole array, modify it, and write it back
-    // (Firebase doesn't have a 'update array at index' operator)
     const snapshot = await getDoc(qRef);
     if (!snapshot.exists()) return;
     
     const data = snapshot.data();
     const answers = [...data.answers];
+    const targetAns = answers[ansIndex];
     
+    // Track if this is a NEW rating or an UPDATE to an old one
+    const oldRating = (typeof targetAns === 'object' ? targetAns.rating : 0) || 0;
+    const responderId = typeof targetAns === 'object' ? targetAns.responderId : null;
+
     if (typeof answers[ansIndex] === 'string') {
-      // Migrate old string format to object if needed
       answers[ansIndex] = { text: answers[ansIndex], rating: rating };
     } else {
       answers[ansIndex].rating = rating;
     }
     
     await updateDoc(qRef, { answers: answers });
+
+    // UPDATE GLOBAL USER RATING
+    if (responderId) {
+      const userRef = doc(db, "users", responderId);
+      const userSnap = await getDoc(userRef);
+      
+      let totalStars = rating;
+      let totalRatings = 1;
+
+      if (userSnap.exists()) {
+        const userData = userSnap.data();
+        // If updating an old rating, subtract the old one first
+        totalStars = (userData.totalStars || 0) - oldRating + rating;
+        totalRatings = (userData.totalRatings || 0) + (oldRating === 0 ? 1 : 0);
+      }
+      
+      await setDoc(userRef, {
+        totalStars: totalStars,
+        totalRatings: totalRatings,
+        averageRating: totalStars / totalRatings
+      }, { merge: true });
+    }
   } catch (err) {
     console.error("Error rating answer:", err);
+  }
+};
+
+window.deleteQuestion = async (qId) => {
+  if (!currentUser) return;
+  if (!confirm("Are you sure you want to delete this question? This cannot be undone.")) return;
+  
+  try {
+    const qRef = doc(db, "questions", qId);
+    await deleteDoc(qRef);
+    if (currentConversationId === qId) {
+      document.getElementById("back-to-outbox").click();
+    }
+  } catch (err) {
+    console.error("Error deleting question:", err);
+    alert("Failed to delete question.");
   }
 };
 
@@ -180,11 +222,16 @@ function getStarsHtml(rating, qId, ansIndex, isInteractive = false) {
   return stars;
 }
 
-// ============================================================
-//  FETCH QUESTIONS & ANSWERS IN REAL-TIME
-// ============================================================
-import { getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+function getUserBadgeHtml(uid) {
+  const data = userRatingsMap[uid];
+  if (!data || data.totalRatings === 0) return '';
+  const avg = data.averageRating.toFixed(1);
+  return `<span class="user-badge">⭐ ${avg}</span>`;
+}
 
+// ============================================================
+//  FETCH DATA IN REAL-TIME
+// ============================================================
 const inboxList = document.getElementById("inbox-list");
 const inboxView = document.getElementById("inbox-view");
 const replyView = document.getElementById("reply-view");
@@ -197,6 +244,11 @@ const outboxView = document.getElementById("outbox-view");
 const askConversationView = document.getElementById("ask-conversation-view");
 const askConversationHistory = document.getElementById("ask-conversation-history");
 const backToOutboxBtn = document.getElementById("back-to-outbox");
+
+const showInboxBtn = document.getElementById("show-inbox");
+const showHistoryBtn = document.getElementById("show-history");
+const answeredHistoryView = document.getElementById("answered-history-view");
+const answeredHistoryList = document.getElementById("answered-history-list");
 
 let currentReplyId = null;
 let currentConversationId = null;
@@ -213,20 +265,49 @@ backToOutboxBtn.addEventListener("click", () => {
   currentConversationId = null;
 });
 
+// Toggle between Inbox and History in the Answer tab
+showInboxBtn.addEventListener("click", () => {
+  showInboxBtn.classList.add("active");
+  showHistoryBtn.classList.remove("active");
+  inboxView.style.display = "flex";
+  answeredHistoryView.style.display = "none";
+  replyView.style.display = "none";
+});
+
+showHistoryBtn.addEventListener("click", () => {
+  showHistoryBtn.classList.add("active");
+  showInboxBtn.classList.remove("active");
+  answeredHistoryView.style.display = "flex";
+  inboxView.style.display = "none";
+  replyView.style.display = "none";
+});
+
+let unsubscribeUsers = null;
+
 function startApp() {
   if (unsubscribeSnapshot) unsubscribeSnapshot();
+  if (unsubscribeUsers) unsubscribeUsers();
+  
+  // Real-time listener for user reputations
+  unsubscribeUsers = onSnapshot(collection(db, "users"), (snapshot) => {
+    snapshot.forEach(docSnap => {
+      userRatingsMap[docSnap.id] = docSnap.data();
+    });
+  });
   
   const qQuery = query(collection(db, "questions"), orderBy("createdAt", "desc"));
 
   unsubscribeSnapshot = onSnapshot(qQuery, (snapshot) => {
-    if (!inboxList || !outboxList) return;
+    if (!inboxList || !outboxList || !answeredHistoryList) return;
     
     inboxList.innerHTML = "";
     outboxList.innerHTML = "";
+    answeredHistoryList.innerHTML = "";
     
     const answered = getAnsweredQuestions();
     let myQuestionsCount = 0;
     let inboxCount = 0;
+    let historyCount = 0;
     
     snapshot.forEach(docSnap => {
       const data = docSnap.data();
@@ -239,9 +320,19 @@ function startApp() {
         myQuestionsCount++;
         const div = document.createElement("div");
         div.className = "inbox-item";
+        div.style.display = "flex";
+        div.style.flexDirection = "row";
+        div.style.alignItems = "center";
+        div.style.justifyContent = "space-between";
+        
         div.innerHTML = `
-          <div class="inbox-text">${escapedText}</div>
-          <div class="inbox-meta">Asked ${date} • ${data.answers ? data.answers.length : 0} answers</div>
+          <div style="flex: 1;">
+            <div class="inbox-text">${escapedText}</div>
+            <div class="inbox-meta">Asked ${date} • ${data.answers ? data.answers.length : 0} answers</div>
+          </div>
+          <button class="btn-icon delete-icon" onclick="event.stopPropagation(); deleteQuestion('${id}')" title="Delete Question" style="color: var(--text-muted); opacity: 0.6; transition: opacity 0.2s;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+          </button>
         `;
         
         const openConversation = () => {
@@ -254,11 +345,15 @@ function startApp() {
             data.answers.forEach((ans, index) => {
                const ansText = typeof ans === 'object' ? ans.text : ans;
                const ansRating = typeof ans === 'object' ? (ans.rating || 0) : 0;
+               const respId = typeof ans === 'object' ? ans.responderId : null;
                const escapedAns = ansText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
                
                askTabAnswersHtml += `
                 <div class="chat-bubble-received">
-                  <p>${escapedAns}</p>
+                  <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%;">
+                    <p style="margin:0;">${escapedAns}</p>
+                    ${getUserBadgeHtml(respId)}
+                  </div>
                   ${getStarsHtml(ansRating, id, index, true)}
                 </div>`;
             });
@@ -281,53 +376,84 @@ function startApp() {
           openConversation();
         }
       } 
-      // --- Populate Answer Tab Inbox (Other people's unanswered questions) ---
-      else if (!answered.includes(id)) {
-        inboxCount++;
-        const div = document.createElement("div");
-        div.className = "inbox-item";
-        div.innerHTML = `
-          <div class="inbox-text">${escapedText}</div>
-          <div class="inbox-meta">Asked ${date}</div>
-        `;
-        
-        const openReply = () => {
-          currentReplyId = id;
-          inboxView.style.display = "none";
-          replyView.style.display = "flex";
+      // --- Populate Answer Tab Inbox vs History ---
+      else {
+        // If we have answered this question, put it in history
+        if (answered.includes(id)) {
+          historyCount++;
           
-          let answerTabAnswersHtml = "";
-          if(data.answers && data.answers.length > 0) {
-            answerTabAnswersHtml = `<div class="answers-section">`;
-            data.answers.forEach((ans) => {
-              const ansText = typeof ans === 'object' ? ans.text : ans;
-              const ansRating = typeof ans === 'object' ? (ans.rating || 0) : 0;
-              const escapedAns = ansText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-              
-              answerTabAnswersHtml += `
-                <div class="chat-bubble-sent">
-                  <p>${escapedAns}</p>
-                  ${ansRating > 0 ? getStarsHtml(ansRating, id, 0, false) : ''}
-                </div>`;
-            });
-            answerTabAnswersHtml += `</div>`;
+          // Find MY specific answer in the list to show the rating
+          let myAnswerRating = 0;
+          if (data.answers) {
+            const myAns = data.answers.find(a => a.responderId === currentUser.uid);
+            if (myAns) myAnswerRating = myAns.rating || 0;
           }
-          
-          replyHistory.innerHTML = `
-            <div class="chat-bubble-received">
-              <p class="q-text">${escapedText}</p>
-              <span class="q-date">${date}</span>
-            </div>
-            ${answerTabAnswersHtml}
-          `;
-          replyHistory.scrollTop = replyHistory.scrollHeight;
-        };
 
-        div.addEventListener("click", openReply);
-        inboxList.appendChild(div);
-        
-        if (currentReplyId === id) {
-          openReply();
+          const div = document.createElement("div");
+          div.className = "inbox-item";
+          div.innerHTML = `
+            <div class="inbox-text">${escapedText}</div>
+            <div class="inbox-meta">
+               Answered • ${myAnswerRating > 0 ? 'Rated ' + myAnswerRating + ' stars' : 'No rating yet'}
+               ${myAnswerRating > 0 ? getStarsHtml(myAnswerRating, id, 0, false) : ''}
+            </div>
+          `;
+          // You could add a click listener here too to see the whole convo, but for now we'll just show the rating.
+          answeredHistoryList.appendChild(div);
+        } 
+        // If it's unanswered and NOT mine, put it in inbox
+        else {
+          inboxCount++;
+          const div = document.createElement("div");
+          div.className = "inbox-item";
+          div.innerHTML = `
+            <div class="inbox-text">${escapedText}</div>
+            <div class="inbox-meta">Asked ${date}</div>
+          `;
+          
+          const openReply = () => {
+            currentReplyId = id;
+            inboxView.style.display = "none";
+            answeredHistoryView.style.display = "none";
+            replyView.style.display = "flex";
+            
+            let answerTabAnswersHtml = "";
+            if(data.answers && data.answers.length > 0) {
+              answerTabAnswersHtml = `<div class="answers-section">`;
+              data.answers.forEach((ans) => {
+                const ansText = typeof ans === 'object' ? ans.text : ans;
+                const ansRating = typeof ans === 'object' ? (ans.rating || 0) : 0;
+                const respId = typeof ans === 'object' ? ans.responderId : null;
+                const escapedAns = ansText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                
+                answerTabAnswersHtml += `
+                  <div class="chat-bubble-sent">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%;">
+                      <p style="margin:0;">${escapedAns}</p>
+                      ${getUserBadgeHtml(respId)}
+                    </div>
+                    ${ansRating > 0 ? getStarsHtml(ansRating, id, 0, false) : ''}
+                  </div>`;
+              });
+              answerTabAnswersHtml += `</div>`;
+            }
+            
+            replyHistory.innerHTML = `
+              <div class="chat-bubble-received">
+                <p class="q-text">${escapedText}</p>
+                <span class="q-date">${date}</span>
+              </div>
+              ${answerTabAnswersHtml}
+            `;
+            replyHistory.scrollTop = replyHistory.scrollHeight;
+          };
+
+          div.addEventListener("click", openReply);
+          inboxList.appendChild(div);
+          
+          if (currentReplyId === id) {
+            openReply();
+          }
         }
       }
     });
@@ -337,6 +463,9 @@ function startApp() {
     }
     if (myQuestionsCount === 0) {
       outboxList.innerHTML = `<p class="text-muted" style="text-align:center; padding: 2rem 0;">You haven't asked any questions yet.</p>`;
+    }
+    if (historyCount === 0) {
+      answeredHistoryList.innerHTML = `<p class="text-muted" style="text-align:center; padding: 2rem 0;">You haven't answered any questions yet.</p>`;
     }
   }, (error) => {
     console.error("Error fetching questions:", error);
@@ -362,6 +491,7 @@ if (replyForm) {
         answers: arrayUnion({
           text: answer,
           rating: 0,
+          responderId: currentUser.uid, // Track that WE answered it
           timestamp: Date.now()
         })
       });
