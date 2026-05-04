@@ -549,6 +549,83 @@ a { color: inherit; text-decoration: none; }
   filter: brightness(1.05);
 }
 
+.compose-sticky {
+  background: #fef08a !important; /* Yellow sticky note */
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.2rem 1.5rem 1.5rem !important;
+  border: none !important;
+}
+
+.compose-sticky::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%) rotate(1deg);
+  width: 90px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.5);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  border-left: 1px solid rgba(0,0,0,0.05);
+  border-right: 1px solid rgba(0,0,0,0.05);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  z-index: 2;
+}
+
+.sticky-plus {
+  color: rgba(62, 39, 35, 0.4);
+  transition: all 0.3s ease;
+}
+
+.compose-sticky:focus-within .sticky-plus, .compose-sticky:hover .sticky-plus {
+  opacity: 0.8;
+  transform: scale(1.1);
+}
+
+.compose-sticky textarea {
+  width: 100%;
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  resize: none;
+  font-family: 'Itim', cursive;
+  font-size: 1.2rem;
+  color: #3e2723;
+  padding: 0;
+  text-align: center;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.sticky-post-btn {
+  background: #3e2723;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 1rem;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.compose-sticky:focus-within .sticky-post-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.compose-sticky textarea::placeholder {
+  color: rgba(62, 39, 35, 0.4);
+}
+
 .inbox-text {
   font-weight: 500;
   color: #fff;
@@ -631,6 +708,31 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* Answers section container */
+.chat-header {
+  padding: 2.5rem 2rem 1rem; /* Increased top padding to avoid tab overlap */
+  background: transparent;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.chat-header h3 {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 2rem;
+  color: #3e2723;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.chat-header p.text-muted {
+  font-family: 'Itim', cursive;
+  font-size: 1rem;
+  color: #5d4037;
+  margin: 0;
+  opacity: 0.8;
+}
+
 .answers-section {
   display: flex;
   flex-direction: column;
@@ -694,7 +796,7 @@ a { color: inherit; text-decoration: none; }
   position: relative;
 }
 
-.answer-form input, .chat-compose input, #reply-input, #question-input {
+.answer-form input, .chat-compose input, #reply-input {
   flex: 1;
   background: #fff;
   border: 1px solid #d1d5db;

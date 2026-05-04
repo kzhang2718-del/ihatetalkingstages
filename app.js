@@ -81,6 +81,22 @@ function markAsAnswered(qId) {
 }
 
 // ============================================================
+// RANDOM PROMPT LOGIC
+const prompts = [
+  "Ask for advice on a confusing text...",
+  "Ask for advice on your talking stage...",
+  "Ask for advice on your Hinge profile...",
+  "Ask for advice on first date ideas...",
+  "Ask for advice on how to break the ice...",
+  "Ask for advice on a dry conversation...",
+  "Ask for advice on if they're ghosting...",
+  "Ask for advice on your date outfit...",
+  "Ask for advice on making the first move...",
+  "Ask for advice on relationship red flags..."
+];
+const qInput = document.getElementById("question-input");
+if (qInput) qInput.placeholder = prompts[Math.floor(Math.random() * prompts.length)];
+
 //  TAB SWITCHING LOGIC
 // ============================================================
 document.querySelectorAll(".tab-btn").forEach(btn => {

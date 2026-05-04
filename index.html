@@ -67,33 +67,28 @@
     <section class="tab-content active" id="ask-tab">
       <!-- OUTBOX VIEW: List of my questions -->
       <div id="outbox-view" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
-        <div class="chat-header"
-          style="flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.2rem 1.5rem;">
-          <h3 style="margin: 0;">My Questions</h3>
-          <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0; line-height: 1.4;">
-            Ask for advice about your dating life and get responses from real people. Be specific, be messy!
-          </p>
+        <div class="chat-header">
+          <h3>My Questions</h3>
+          <p class="text-muted">Ask for advice about your dating life and get responses from real people. Be specific, be messy!</p>
         </div>
 
-        <div style="padding: 1.5rem; border-bottom: 1px solid var(--border);">
-          <form id="ask-form" class="chat-compose" style="position: static; margin-top: 0; padding: 0;">
-            <input type="text" id="question-input" placeholder="Ask something anonymously..." required
-              autocomplete="off" />
-            <button type="submit" class="btn-send" title="Ask Question">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                stroke-linecap="round" stroke-linejoin="round">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-            </button>
-          </form>
-          <div id="ask-status" class="status-msg"></div>
-        </div>
-
-        <div class="chat-history" style="flex: 1; overflow-y: auto; padding: 1.5rem;">
-          <div id="outbox-list" class="inbox-list">
-            <!-- My questions will appear here as list items -->
-            <p class="text-muted" style="text-align:center; padding: 2rem 0;">You haven't asked any questions yet.</p>
+        <div class="chat-history" style="flex: 1; overflow-y: auto; padding: 1rem 1.5rem;">
+          <div class="inbox-list">
+            <!-- Blank Sticky Note for Asking (Permanent) -->
+            <form id="ask-form" class="inbox-item compose-sticky">
+              <div class="sticky-plus">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </div>
+              <textarea id="question-input" placeholder="Ask for advice on..." required autocomplete="off"></textarea>
+              <button type="submit" class="sticky-post-btn">Post to Board</button>
+              <div id="ask-status" class="status-msg"></div>
+            </form>
+            
+            <!-- Dynamic list of my questions -->
+            <div id="outbox-list" style="display: contents;">
+              <!-- My questions will appear here as list items -->
+              <p class="text-muted" style="text-align:center; padding: 2rem 0; grid-column: 1 / -1;">You haven't asked any questions yet.</p>
+            </div>
           </div>
         </div>
       </div>
