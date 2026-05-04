@@ -10,7 +10,7 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Itim&family=Permanent+Marker&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Itim&family=Permanent+Marker&family=Gloria+Hallelujah&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="style.css?v=1.4" />
 </head>
@@ -49,29 +49,24 @@
   <nav class="navbar" id="navbar">
     <div class="nav-inner" style="position: relative;">
       <a href="#" class="logo" id="logo-link">✦ SecretQA</a>
-      <div class="nav-tabs" id="nav-tabs"
-        style="margin: 0 auto; position: absolute; left: 50%; transform: translateX(-50%);">
-        <button class="tab-btn active" data-tab="ask-tab">Ask</button>
-        <button class="tab-btn" data-tab="answer-tab">Answer</button>
-      </div>
-      <div id="user-profile-container" style="margin-left: auto; display: none; align-items: center; gap: 0.8rem;">
-        <img id="user-avatar" src="" alt="Profile"
-          style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border);"
-          title="Logged in as" />
-        <button id="btn-logout"
-          style="background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 0.9rem; transition: color 0.2s;"
-          onmouseover="this.style.color='#fff'" onmouseout="this.style.color='var(--text-muted)'">Sign Out</button>
+      <div id="user-profile-container" class="user-profile">
+        <img id="user-avatar" src="" alt="Profile" class="user-avatar" title="Logged in as" />
+        <button id="btn-logout" class="sign-out-btn">Sign Out</button>
       </div>
     </div>
   </nav>
 
   <!-- ========== MAIN CONTENT ========== -->
   <main class="app-container">
+    <div class="nav-tabs" id="nav-tabs">
+      <button class="tab-btn active" data-tab="ask-tab">Ask</button>
+      <button class="tab-btn" data-tab="answer-tab">Answer</button>
+    </div>
 
     <!-- ASK TAB -->
     <section class="tab-content active" id="ask-tab">
       <!-- OUTBOX VIEW: List of my questions -->
-      <div id="outbox-view" style="display: flex; flex-direction: column; height: 100%;">
+      <div id="outbox-view" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
         <div class="chat-header"
           style="flex-direction: column; align-items: flex-start; gap: 0.2rem; padding: 1.2rem 1.5rem;">
           <h3 style="margin: 0;">My Questions</h3>
@@ -126,15 +121,13 @@
 
     <!-- ANSWER TAB -->
     <section class="tab-content" id="answer-tab">
-      <div class="chat-container">
+      <div class="chat-container" style="flex: 1; display: flex; flex-direction: column; min-height: 0;">
 
         <!-- SUB-NAVIGATION FOR ANSWER TAB -->
         <div
           style="display: flex; gap: 3rem; padding: 1.5rem; justify-content: center; background: transparent;">
-          <button id="show-inbox" class="btn-secondary active"
-            style="flex: 1; padding: 0.5rem; font-size: 0.85rem;">Inbox</button>
-          <button id="show-history" class="btn-secondary"
-            style="flex: 1; padding: 0.5rem; font-size: 0.85rem;">History</button>
+          <button id="show-inbox" class="btn-secondary active">Inbox</button>
+          <button id="show-history" class="btn-secondary">History</button>
         </div>
 
         <!-- INBOX VIEW -->

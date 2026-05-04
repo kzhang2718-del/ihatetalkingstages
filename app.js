@@ -332,10 +332,6 @@ function startApp() {
         myQuestionsCount++;
         const div = document.createElement("div");
         div.className = "inbox-item";
-        div.style.display = "flex";
-        div.style.flexDirection = "row";
-        div.style.alignItems = "center";
-        div.style.justifyContent = "space-between";
         
         div.innerHTML = `
           <div style="flex: 1;">
