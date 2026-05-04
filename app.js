@@ -215,7 +215,9 @@ function getStarsHtml(rating, qId, ansIndex, isInteractive = false) {
     const onclick = isInteractive ? `onclick="rateAnswer('${qId}', ${ansIndex}, ${i})"` : '';
     stars += `
       <span class="star ${activeClass}" ${onclick}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.8 7.2L22 10.4l-5.6 4.8 1.6 7.8-6-4-6 4 1.6-7.8L2 10.4l7.2-1.2L12 2z"/>
+        </svg>
       </span>`;
   }
   stars += `</div>`;
@@ -226,7 +228,17 @@ function getUserBadgeHtml(uid) {
   const data = userRatingsMap[uid];
   if (!data || data.totalRatings === 0) return '';
   const avg = data.averageRating.toFixed(1);
-  return `<span class="user-badge">⭐ ${avg}</span>`;
+  return `
+    <span class="user-badge" title="Responder Reputation">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align: middle;">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+        <circle cx="12" cy="7" r="4"></circle>
+      </svg>
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffeb3b" stroke="#1a120b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align: middle; margin-right: 1px;">
+        <path d="M12 2l2.8 7.2L22 10.4l-5.6 4.8 1.6 7.8-6-4-6 4 1.6-7.8L2 10.4l7.2-1.2L12 2z"/>
+      </svg>
+      <span>${avg}</span>
+    </span>`;
 }
 
 // ============================================================
@@ -362,7 +374,6 @@ function startApp() {
           askConversationHistory.innerHTML = `
             <div class="chat-bubble-sent">
               <p class="q-text">${escapedText}</p>
-              <span class="q-date">${date}</span>
             </div>
             ${askTabAnswersHtml}
           `;
@@ -408,7 +419,6 @@ function startApp() {
           div.className = "inbox-item";
           div.innerHTML = `
             <div class="inbox-text">${escapedText}</div>
-            <div class="inbox-meta">Asked ${date}</div>
           `;
           
           const openReply = () => {
@@ -441,7 +451,6 @@ function startApp() {
             replyHistory.innerHTML = `
               <div class="chat-bubble-received">
                 <p class="q-text">${escapedText}</p>
-                <span class="q-date">${date}</span>
               </div>
               ${answerTabAnswersHtml}
             `;
