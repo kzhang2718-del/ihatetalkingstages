@@ -85,7 +85,7 @@ a {
   right: 0;
   z-index: 100;
   padding: 0 2rem;
-  height: 64px;
+  height: 80px;
   display: flex;
   align-items: center;
   background: #3e2723;
@@ -109,10 +109,32 @@ a {
 
 .logo {
   font-family: 'Permanent Marker', cursive;
-  font-size: 1.6rem;
-  color: #fff;
-  text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.3);
-  letter-spacing: 1px;
+  font-size: 2.3rem; /* Increased size */
+  color: #3e2723; /* Dark ink color */
+  letter-spacing: -1px;
+  transform: rotate(-1deg);
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+  padding: 0.3rem 1.5rem; /* More padding for bigger tape */
+}
+
+/* Masking Tape effect for logo */
+.logo::before {
+  content: "";
+  position: absolute;
+  inset: -4px -10px; /* Expanded tape */
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(2px);
+  z-index: -1;
+  clip-path: polygon(1% 4%, 99% 1%, 98% 96%, 2% 99%, 3% 50%); /* Torn edges */
+  box-shadow: 1px 1px 4px rgba(0,0,0,0.12);
+  transform: rotate(1deg);
+}
+
+/* Logo Hover Disabled for Physicality */
+.logo:hover {
+  color: inherit;
 }
 
 .nav-tabs {
@@ -561,15 +583,15 @@ a {
     3px 3px 10px rgba(0, 0, 0, 0.2),
     inset 0 -10px 20px rgba(0, 0, 0, 0.05);
   position: relative;
-  height: 280px;
-  /* Fixed height for square look */
+  aspect-ratio: 1 / 1; /* Guaranteed square */
+  width: 100%;
+  /* Fixed height removed for aspect-ratio */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border: none !important;
   transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.3s ease, background 0.2s ease, filter 0.2s ease;
   margin-top: 1.5rem;
-  /* overflow: hidden removed to show tape */
 }
 
 /* Pastel Color Variations with High Specificity */
