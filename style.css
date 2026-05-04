@@ -585,7 +585,7 @@ a {
   position: relative;
   aspect-ratio: 1 / 1; /* Guaranteed square */
   width: 100%;
-  /* Fixed height removed for aspect-ratio */
+  overflow: hidden; /* Prevent content from stretching the square */
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -847,17 +847,21 @@ a {
 /* Chat bubble for Sent message (You) - Pink Sticky Note */
 .chat-bubble-sent {
   align-self: flex-end;
-  background: #fbcfe8;
+  background: #fbcfe8; /* Pink Sticky */
   color: #1a1a1a;
   padding: 1.8rem 1.2rem 1rem;
   border-radius: 2px;
-  max-width: 85%;
+  width: 280px; /* Force width */
+  height: 280px; /* Force height for square */
+  overflow: hidden;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
   position: relative;
   font-family: 'Itim', cursive;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
   transform: rotate(1deg);
+  display: flex;
+  flex-direction: column;
 }
 
 .chat-bubble-sent p,
@@ -866,6 +870,10 @@ a {
   font-size: 1.2rem;
   font-weight: 400;
   line-height: 1.3;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow-y: auto;
 }
 
 /* Date styling removed */
@@ -888,8 +896,7 @@ a {
 
 /* Answers section container */
 .chat-header {
-  padding: 2.5rem 2rem 1rem;
-  /* Increased top padding to avoid tab overlap */
+  padding: 1rem 2rem 0.5rem;
   background: transparent;
   display: flex;
   align-items: flex-start;
@@ -923,17 +930,21 @@ a {
 /* Chat bubble for Received message (Them) - Yellow Sticky Note */
 .chat-bubble-received {
   align-self: flex-start;
-  background: #fef08a;
+  background: #fef08a; /* Yellow Sticky */
   color: #1a1a1a;
   padding: 1.8rem 1.2rem 1rem;
   border-radius: 2px;
-  max-width: 85%;
+  width: 280px; /* Force width */
+  height: 280px; /* Force height for square */
+  overflow: hidden;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
   position: relative;
   font-family: 'Itim', cursive;
   margin-top: 1.5rem;
   margin-bottom: 0.5rem;
   transform: rotate(-1.5deg);
+  display: flex;
+  flex-direction: column;
 }
 
 .chat-bubble-received p,
@@ -942,6 +953,10 @@ a {
   font-size: 1.2rem;
   font-weight: 400;
   line-height: 1.3;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow-y: auto;
 }
 
 /* Tape for Received bubble */
@@ -1146,8 +1161,8 @@ a {
 
 .chat-history {
   flex: 1;
-  padding: 2.5rem 1.5rem;
   overflow-y: auto;
+  padding: 0.5rem 2rem 1.5rem;
   display: flex;
   flex-direction: column;
   gap: 2.5rem;
@@ -1345,4 +1360,20 @@ a {
 #google-login-btn:hover {
   transform: translate(-2px, -2px);
   box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.05);
+}
+/* ============================================================
+   REPLY STICKY NOTE
+============================================================ */
+.reply-sticky {
+  width: 92% !important;
+  max-width: 500px;
+  aspect-ratio: auto !important;
+  min-height: 180px !important;
+  align-self: center;
+  margin: 1rem 0 2.5rem !important;
+  transform: rotate(0.5deg) !important;
+}
+
+.reply-sticky textarea {
+  min-height: 100px;
 }
