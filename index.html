@@ -79,7 +79,9 @@
               <div class="sticky-plus">
                 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               </div>
-              <textarea id="question-input" placeholder="Ask for advice on..." required autocomplete="off"></textarea>
+              <div class="sticky-compose-content">
+                <textarea id="question-input" placeholder="Ask for advice on..." required autocomplete="off"></textarea>
+              </div>
               <button type="submit" class="sticky-post-btn">Post to Board</button>
               <div id="ask-status" class="status-msg"></div>
             </form>
@@ -102,7 +104,7 @@
               <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
           </button>
-          <h3>Conversation</h3>
+          
         </div>
         <div class="chat-history" id="ask-conversation-history">
           <!-- Specific conversation history -->
