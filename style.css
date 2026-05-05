@@ -573,7 +573,8 @@ a {
 
 .inbox-list .inbox-item,
 #inbox-list .inbox-item,
-#outbox-list .inbox-item {
+#outbox-list .inbox-item,
+#answered-history-list .inbox-item {
   background: #fef08a;
   /* Default Yellow */
   color: #1a1a1a;
@@ -896,7 +897,7 @@ a {
 
 /* Answers section container */
 .chat-header {
-  padding: 1rem 2rem 0.5rem;
+  padding: 3.5rem 2rem 1rem;
   background: transparent;
   display: flex;
   align-items: flex-start;
@@ -934,8 +935,11 @@ a {
   color: #1a1a1a;
   padding: 1.8rem 1.2rem 1rem;
   border-radius: 2px;
-  width: 280px; /* Force width */
-  height: 280px; /* Force height for square */
+  width: 280px !important;
+  height: 280px !important;
+  min-width: 280px;
+  min-height: 280px;
+  flex-shrink: 0; /* Prevent it from being crushed */
   overflow: hidden;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
   position: relative;
@@ -1060,11 +1064,14 @@ a {
 }
 
 .status-msg {
-  margin-top: 1rem;
+  padding: 4rem 1rem;
   text-align: center;
-  font-weight: 500;
-  font-size: 0.95rem;
-  min-height: 24px;
+  font-family: 'Itim', cursive;
+  font-size: 1.5rem;
+  color: #5d4037;
+  width: 100%;
+  grid-column: 1 / -1;
+  opacity: 0.6;
 }
 
 .status-success {
