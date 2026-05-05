@@ -551,8 +551,10 @@ a {
   padding: 3rem 2rem 6rem;
 }
 
-/* Sticky Note Aesthetic for specifically the Inbox list */
-#inbox-list {
+/* Sticky Note Aesthetic for specifically the Inbox and History lists */
+#inbox-list,
+#outbox-list,
+#answered-history-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 2.5rem;
@@ -852,8 +854,11 @@ a {
   color: #1a1a1a;
   padding: 1.8rem 1.2rem 1rem;
   border-radius: 2px;
-  width: 280px; /* Force width */
-  height: 280px; /* Force height for square */
+  width: 280px !important;
+  height: 280px !important;
+  min-width: 280px;
+  min-height: 280px;
+  flex-shrink: 0; /* Prevent it from being crushed */
   overflow: hidden;
   box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
   position: relative;
@@ -873,7 +878,7 @@ a {
   line-height: 1.3;
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* Aligned to top */
   overflow-y: auto;
 }
 
@@ -915,10 +920,13 @@ a {
 
 .chat-header p.text-muted {
   font-family: 'Itim', cursive;
-  font-size: 1.25rem;
+  font-size: 1.4rem; /* Increased from 1.25rem */
   color: #5d4037;
-  margin: 0;
-  opacity: 0.9;
+  margin: 0.5rem 0;
+  opacity: 1; /* More readable */
+  text-align: center;
+  width: 100%;
+  align-self: stretch;
 }
 
 .answers-section {
@@ -959,7 +967,7 @@ a {
   line-height: 1.3;
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start; /* Aligned to top */
   overflow-y: auto;
 }
 
@@ -1067,11 +1075,11 @@ a {
   padding: 4rem 1rem;
   text-align: center;
   font-family: 'Itim', cursive;
-  font-size: 1.5rem;
+  font-size: 1.8rem; /* Increased from 1.5rem */
   color: #5d4037;
   width: 100%;
   grid-column: 1 / -1;
-  opacity: 0.6;
+  opacity: 0.8;
 }
 
 .status-success {
@@ -1188,8 +1196,12 @@ a {
 
 .chat-info {
   text-align: center;
-  font-size: 0.85rem;
-  margin-bottom: 1rem;
+  font-size: 1.25rem;
+  font-family: 'Itim', cursive;
+  color: #5d4037;
+  margin-top: 1rem;
+  margin-bottom: 2rem;
+  opacity: 0.8;
 }
 
 .chat-compose {

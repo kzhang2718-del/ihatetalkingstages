@@ -438,7 +438,48 @@ function startApp() {
                ${myAnswerRating > 0 ? getStarsHtml(myAnswerRating, id, 0, false) : ''}
             </div>
           `;
-          // You could add a click listener here too to see the whole convo, but for now we'll just show the rating.
+          
+          const openHistoryReply = () => {
+            currentReplyId = id;
+            inboxView.style.display = "none";
+            answeredHistoryView.style.display = "none";
+            replyView.style.display = "flex";
+            
+            // Hide reply form for history items
+            document.getElementById("reply-form").style.display = "none";
+            
+            let answerTabAnswersHtml = "";
+            if(data.answers && data.answers.length > 0) {
+              answerTabAnswersHtml = `<div class="answers-section">`;
+              data.answers.forEach((ans) => {
+                const ansText = typeof ans === 'object' ? ans.text : ans;
+                const ansRating = typeof ans === 'object' ? (ans.rating || 0) : 0;
+                const respId = typeof ans === 'object' ? ans.responderId : null;
+                const escapedAns = ansText.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                
+                answerTabAnswersHtml += `
+                  <div class="chat-bubble-sent">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; width: 100%;">
+                      <p style="margin:0;">${escapedAns}</p>
+                      ${getUserBadgeHtml(respId)}
+                    </div>
+                    ${ansRating > 0 ? getStarsHtml(ansRating, id, 0, false) : ''}
+                  </div>`;
+              });
+              answerTabAnswersHtml += `</div>`;
+            }
+            
+            replyHistory.innerHTML = `
+              <div class="chat-bubble-received">
+                <p class="q-text">${escapedText}</p>
+              </div>
+              ${answerTabAnswersHtml}
+              <div class="chat-info">You've already answered this question.</div>
+            `;
+            replyHistory.scrollTop = replyHistory.scrollHeight;
+          };
+
+          div.addEventListener("click", openHistoryReply);
           answeredHistoryList.appendChild(div);
         } 
         // If it's unanswered and NOT mine, put it in inbox
@@ -455,6 +496,9 @@ function startApp() {
             inboxView.style.display = "none";
             answeredHistoryView.style.display = "none";
             replyView.style.display = "flex";
+            
+            // Ensure reply form is visible for new replies
+            document.getElementById("reply-form").style.display = "flex";
             
             let answerTabAnswersHtml = "";
             if(data.answers && data.answers.length > 0) {
