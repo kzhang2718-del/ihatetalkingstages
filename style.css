@@ -66,7 +66,8 @@ body {
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow: hidden; /* No more main page scroll */
+  height: 100vh;
   min-height: 100vh;
 }
 
@@ -251,9 +252,8 @@ a {
 .app-container {
   padding: 1rem 0 0;
   max-width: 94%;
-  margin: 160px auto 30px;
-  /* Even more space to see shadows clearly */
-  height: calc(100vh - 200px);
+  margin: 135px auto 20px; /* Adjusted to clear 80px navbar + 46px tabs */
+  height: calc(100vh - 165px); /* Adjusted for the new margin */
   background: #e6d5b8;
   /* Manila Folder Color */
   box-shadow:
@@ -852,18 +852,18 @@ a {
   align-self: flex-end;
   background: #fbcfe8; /* Pink Sticky */
   color: #1a1a1a;
-  padding: 1.8rem 1.2rem 1rem;
+  padding: 1.2rem 1rem 0.8rem; /* Reduced padding */
   border-radius: 2px;
-  width: 280px !important;
-  height: 280px !important;
-  min-width: 280px;
-  min-height: 280px;
-  flex-shrink: 0; /* Prevent it from being crushed */
+  width: 220px !important; /* Smaller square */
+  height: 220px !important;
+  min-width: 220px;
+  min-height: 220px;
+  flex-shrink: 0;
   overflow: hidden;
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
   position: relative;
   font-family: 'Itim', cursive;
-  margin-top: 1.5rem;
+  margin-top: 0.5rem; /* Tighter margins */
   margin-bottom: 0.5rem;
   transform: rotate(1deg);
   display: flex;
@@ -902,7 +902,7 @@ a {
 
 /* Answers section container */
 .chat-header {
-  padding: 3.5rem 2rem 1rem;
+  padding: 1rem 2rem 0.5rem; /* Reduced top padding */
   background: transparent;
   display: flex;
   align-items: flex-start;
@@ -941,18 +941,18 @@ a {
   align-self: flex-start;
   background: #fef08a; /* Yellow Sticky */
   color: #1a1a1a;
-  padding: 1.8rem 1.2rem 1rem;
+  padding: 1.2rem 1rem 0.8rem; /* Reduced padding */
   border-radius: 2px;
-  width: 280px !important;
-  height: 280px !important;
-  min-width: 280px;
-  min-height: 280px;
-  flex-shrink: 0; /* Prevent it from being crushed */
+  width: 220px !important; /* Smaller square */
+  height: 220px !important;
+  min-width: 220px;
+  min-height: 220px;
+  flex-shrink: 0;
   overflow: hidden;
-  box-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
   position: relative;
   font-family: 'Itim', cursive;
-  margin-top: 1.5rem;
+  margin-top: 0.5rem; /* Tighter margins */
   margin-bottom: 0.5rem;
   transform: rotate(-1.5deg);
   display: flex;
@@ -1180,9 +1180,11 @@ a {
   padding: 0.5rem 2rem 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.2rem;
   background: transparent;
-  /* Now using body background */
+  max-width: 800px; /* Increased for a happy medium */
+  width: 100%;
+  margin: 0 auto; /* Centered horizontally */
 }
 
 .chat-timestamp {
