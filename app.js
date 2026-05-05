@@ -285,6 +285,7 @@ const showInboxBtn = document.getElementById("show-inbox");
 const showHistoryBtn = document.getElementById("show-history");
 const answeredHistoryView = document.getElementById("answered-history-view");
 const answeredHistoryList = document.getElementById("answered-history-list");
+const answerSubNav = document.getElementById("answer-sub-nav");
 
 let currentReplyId = null;
 let currentConversationId = null;
@@ -292,6 +293,7 @@ let currentConversationId = null;
 backToInboxBtn.addEventListener("click", () => {
   replyView.style.display = "none";
   inboxView.style.display = "flex";
+  answerSubNav.style.display = "flex"; // Restore sub-nav
   currentReplyId = null;
 });
 
@@ -443,6 +445,7 @@ function startApp() {
             currentReplyId = id;
             inboxView.style.display = "none";
             answeredHistoryView.style.display = "none";
+            answerSubNav.style.display = "none"; // Hide sub-nav
             replyView.style.display = "flex";
             
             // Hide reply form for history items
@@ -495,6 +498,7 @@ function startApp() {
             currentReplyId = id;
             inboxView.style.display = "none";
             answeredHistoryView.style.display = "none";
+            answerSubNav.style.display = "none"; // Hide sub-nav
             replyView.style.display = "flex";
             
             // Ensure reply form is visible for new replies
